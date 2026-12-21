@@ -8,7 +8,7 @@
   "checked_on": "2026-12-04",
   "archive_sha256": "6387a0fd20dbfad147c6d94f53aa3b39188a44f0075c83f7c46416d2fd7bd9ab",
   "signature_verification": "not performed",
-  "local_version": "0.15.51",
+  "local_version": "0.15.51+codex.1",
   "snapshot_commit": "a9db676af17fbab74c0bdb81e4d0891d53c052e6",
   "snapshot_tree": "defc4895e1ba72b7192d051a9560ee9d0c6ad363"
 }

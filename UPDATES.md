@@ -1,5 +1,9 @@
 # Pstack Codex updates
 
+## 0.15.51+codex.1 — 2026-12-21
+
+This build identifies the [prompt truncation fix](https://github.com/mnlauaa/Pstack-Codex/commit/5b734fc8674b938c540a0976def93d220be08372) in the marketplace. Users of the original 0.15.51 build can [refresh the marketplace and verify the installed version](README.md#update-an-existing-installation). The plugin name, marketplace name and original 0.15.51 source pin stay the same.
+
 ## 0.15.51 maintenance — 2026-12-21
 
 Fixed [issue #1](https://github.com/mnlauaa/Pstack-Codex/issues/1). Codex now receives all 23 playbook choices in `$poteto-mode`, the help routes in `$poteto-help`, and both execution paths in `$statechart`. The principles index, help catalog, and detailed TLA+ and Lean workflows live in linked references.

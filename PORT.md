@@ -1,6 +1,6 @@
 # Codex port record
 
-Upstream is Lauren Tan's pstack 0.15.51 from cursor/plugins commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`. This local adaptation is version 0.15.51. Retain LICENSE and this provenance when redistributing.
+Upstream is Lauren Tan's pstack 0.15.51 from cursor/plugins commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`. The Codex build is `0.15.51+codex.1`. Retain LICENSE and this provenance when redistributing.
 
 The 60-skill main collection and all 23 playbooks are retained. Changes add a root entry skill and portable plugin manifest, normalize skill metadata, preserve existing invocation policies, and bind execution through skills/poteto-mode/references/codex-runtime.md. Model setup now uses project-local JSON with inheritance defaults. Delegation uses native tool schemas and explicit writer isolation. The plan checker and templates use installed-playbook and hourly-audit markers. History is scoped through available Codex tools. Worktree history is optional explicit input, and uncertain history cannot classify a checkout as safe to delete.
 

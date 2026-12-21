@@ -1,3 +1,13 @@
+# Marketplace update for 0.15.51+codex.1 — 2026-12-21
+
+Tested with Codex CLI `0.179.0-alpha.5.1`, a temporary `CODEX_HOME` and a Git marketplace backed by a disposable local clone. The starting installation was `7dc016f` (0.15.51) with the 14,066-byte `poteto-mode` entry.
+
+- `codex plugin marketplace upgrade pstack-marketplace` upgraded the installed copy directly to `0.15.51+codex.1`. A separate run first refreshed to `5b734fc` with the version still at `0.15.51`. That refresh also replaced the old entry with the 7,356-byte file.
+- `codex plugin list --marketplace pstack-marketplace` reported `0.15.51+codex.1` installed and enabled after both paths. Repeating the upgrade reported the marketplace current. Reapplying `codex plugin add pstack-codex@pstack-marketplace` succeeded.
+- The installed manifests, three affected entries and four linked references matched the expected build. Offline prompts contained all three entries in full without truncation warnings. The desktop UI and automatic background refresh were outside this test.
+
+---
+
 # Prompt size validation for 0.15.51 — 2026-12-21
 
 For [issue #1](https://github.com/mnlauaa/Pstack-Codex/issues/1), an isolated Codex CLI `0.179.0-alpha.5.1` test compared the prompts from commit `7dc016f` with the revised entries. A temporary `CODEX_HOME` held a plugin copy. Each explicit `$pstack-codex:<skill> hi` invocation used an offline provider and stopped before a model response. The test compared the selected skill text in the local session record with the complete file bytes and checked the warning on stderr.

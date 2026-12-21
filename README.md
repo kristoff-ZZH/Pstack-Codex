@@ -4,7 +4,7 @@ A community-maintained Codex port of [Lauren Tan’s pstack](https://github.com/
 
 This port tracks the original upstream while adapting its instructions to Codex’s tools and authorization boundaries. It is not an official Cursor or OpenAI project.
 
-**Port version:** 0.15.51 · **Upstream:** 0.15.51 · **Source commit:** [`aa9d1df`](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack)
+**Port version:** 0.15.51+codex.1 · **Upstream:** 0.15.51 · **Source commit:** [`aa9d1df`](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack)
 
 ## What’s included
 
@@ -35,13 +35,18 @@ Restart the desktop app, open Plugins, select **Pstack for Codex**, and install 
 
 The [marketplace catalog](.agents/plugins/marketplace.json) points to this repository’s root plugin. Plugin installation discovers the 60 main skills under `skills/`; the root `SKILL.md` is a separate entry for direct use, and the dormant Benny skills are outside that discovery directory.
 
-To refresh the marketplace after new commits:
+## Update an existing installation
+
+If you installed from the Git marketplace tracking `main`, refresh it and check the installed version.
 
 ```bash
 codex plugin marketplace upgrade pstack-marketplace
+codex plugin list --marketplace pstack-marketplace
 ```
 
-Then reopen the Plugins directory and apply any available plugin update. Marketplace refresh and plugin installation are separate operations. These commands require a Codex version with marketplace support; see the [official plugin documentation](https://developers.openai.com/plugins/build/plugins#add-a-marketplace-from-the-cli).
+Look for `pstack-codex@pstack-marketplace` with version `0.15.51+codex.1` or a later build. This build includes the [skill truncation fix](https://github.com/mnlauaa/Pstack-Codex/issues/1). Restart the desktop app if it was open, then start a new chat.
+
+When the Git revision changes, [Codex refreshes installed plugins from that marketplace](https://github.com/openai/codex/blob/rust-v0.177.0/codex-rs/core-plugins/src/manager.rs#L3356-L3367) even if the version string stayed the same. If the marketplace is current but the installed copy is still old, run `codex plugin add pstack-codex@pstack-marketplace` and check the version again. See the [marketplace CLI documentation](https://developers.openai.com/plugins/build/plugins#add-a-marketplace-from-the-cli).
 
 ## Use the source directly
 
@@ -82,7 +87,7 @@ The [guide](docs/guide/README.md) retains the engineering walkthroughs. Use the 
 
 We track original `cursor/plugins/pstack` directly. The `upstream` branch holds its untouched subtree; `main` carries the Codex adaptation. Future changes merge through these shared ancestors. Maintainers should start with [AGENTS.md](AGENTS.md) and [UPSTREAM.md](UPSTREAM.md).
 
-This port is version 0.15.51, matching the integrated upstream version. [UPDATES.md](UPDATES.md) lists the features, fixes, and retained Codex differences. [UPSTREAM.md](UPSTREAM.md) explains how to merge the next original pstack update. [UPSTREAM.json](UPSTREAM.json) pins the integrated source. This update adds `$no-prose` and improves Eval with preregistered controls, repeated trials and counterbalanced judgments. The bundled runtime scripts are unchanged from 0.15.50. Codex scope, model settings, authorization and scheduling remain unchanged.
+The `+codex.1` suffix identifies a maintenance build of upstream 0.15.51. [UPDATES.md](UPDATES.md) lists the features, fixes, and retained Codex differences. [UPSTREAM.md](UPSTREAM.md) explains how to merge the next original pstack update. [UPSTREAM.json](UPSTREAM.json) pins the integrated source. Upstream 0.15.51 added `$no-prose` and improved Eval with preregistered controls, repeated trials and counterbalanced judgments. The bundled runtime scripts are unchanged from 0.15.50. Codex scope, model settings, authorization and scheduling remain unchanged.
 
 ## Validation
 
