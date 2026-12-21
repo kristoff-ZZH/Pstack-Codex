@@ -1,3 +1,23 @@
+# Prompt size validation for 0.15.51 — 2026-12-21
+
+For [issue #1](https://github.com/mnlauaa/Pstack-Codex/issues/1), an isolated Codex CLI `0.179.0-alpha.5.1` test compared the prompts from commit `7dc016f` with the revised entries. A temporary `CODEX_HOME` held a plugin copy. Each explicit `$pstack-codex:<skill> hi` invocation used an offline provider and stopped before a model response. The test compared the selected skill text in the local session record with the complete file bytes and checked the warning on stderr.
+
+| Entry | Original bytes | Original bytes loaded | Revised bytes loaded | Truncation warning after fix |
+|---|---:|---:|---:|---|
+| poteto-mode | 14,066 | 8,000 | 7,356 | None |
+| poteto-help | 14,250 | 8,000 | 6,884 | None |
+| statechart | 15,200 | 8,000 | 6,272 | None |
+
+- All three original entries triggered the warning. All three revised entries loaded byte for byte. The mode prompt linked all 23 playbook files. A control at exactly 8,000 bytes loaded fully. An 8,001-byte control ending in a three-byte character triggered the warning and stopped at 7,998 bytes.
+- Before the edits, both Python checks reported all three oversized entries. Afterward, seven tests and the integrated snapshot check passed. The tests cover the pending checkout, an empty discovery directory, the inclusive limit, CRLF, multibyte text, multiple offenders, newly added skills, and exclusions for the root, automations and ordinary reference files.
+- All 60 marketplace entries fit. The largest was 7,630 bytes. The skill-creator validator accepted all 64 skill files. All 65 YAML files, 17 JSON files and concrete relative links passed checks. The principles index linked all 24 leaves. The two statechart workflow bodies matched the originals apart from heading levels.
+- An independent read-only trial chose Autopilot-stack for a queue with a manual landing, recommended Arena for independent solutions to one brief, and refused to certify a replay-only Lean proof or hide a custom axiom. These are observed answers, without independent tool-trace verification.
+- In a temporary copy, Bun 1.4.2 installed the frozen dependencies. All 61 Bun tests, four Node tests, core TypeScript and `bash -n worktree-audit.sh` passed. The bundled runtime scripts were unchanged.
+
+The reporter's CLI 0.177.0 was checked against [its source](https://github.com/openai/codex/blob/rust-v0.177.0/codex-rs/ext/skills/src/host_prompt.rs#L81-L99). The local CLI test used the version above. No installed plugin refresh, live PR work, TLC or Lean execution, or statechart suite rerun was performed.
+
+---
+
 # Validation of pstack-codex 0.15.51 — 2026-12-04
 
 Pinned original `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`; original releases and tags returned empty lists. Archive PAX identity and SHA-256 `6387a0fd20dbfad147c6d94f53aa3b39188a44f0075c83f7c46416d2fd7bd9ab` checked. Pristine snapshot `a9db676af17fbab74c0bdb81e4d0891d53c052e6`, tree `defc4895e1ba72b7192d051a9560ee9d0c6ad363`, matches original file bytes and modes. This is a pinned main snapshot; signatures were not verified. Saved logs normalize trailing whitespace only.

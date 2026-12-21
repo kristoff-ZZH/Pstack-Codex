@@ -1,5 +1,13 @@
 # Pstack Codex updates
 
+## 0.15.51 maintenance — 2026-12-21
+
+Fixed [issue #1](https://github.com/mnlauaa/Pstack-Codex/issues/1). Codex now receives all 23 playbook choices in `$poteto-mode`, the help routes in `$poteto-help`, and both execution paths in `$statechart`. The principles index, help catalog, and detailed TLA+ and Lean workflows live in linked references.
+
+Both upstream validation commands reject marketplace entries over 8,000 bytes and report all offending paths and sizes. All 60 entries fit. [Validation](VALIDATION.md) covers the CLI prompt comparison, boundary tests, and a read-only routing trial.
+
+This is a Codex-only change. The upstream pin, package version, invocation policies and bundled runtime scripts are unchanged.
+
 ## 0.15.51 — 2026-12-04
 
 Updated original **0.15.50 → 0.15.51**, source `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, pristine snapshot `a9db676af17fbab74c0bdb81e4d0891d53c052e6`. Eight upstream paths changed; the collection now contains 60 main skills and 23 Codex playbooks.

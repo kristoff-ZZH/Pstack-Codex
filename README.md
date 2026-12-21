@@ -82,15 +82,17 @@ The [guide](docs/guide/README.md) retains the engineering walkthroughs. Use the 
 
 We track original `cursor/plugins/pstack` directly. The `upstream` branch holds its untouched subtree; `main` carries the Codex adaptation. Future changes merge through these shared ancestors. Maintainers should start with [AGENTS.md](AGENTS.md) and [UPSTREAM.md](UPSTREAM.md).
 
-This port is version 0.15.51, matching the integrated upstream version. [UPDATES.md](UPDATES.md) lists the features, fixes, and retained Codex differences. [UPSTREAM.md](UPSTREAM.md) explains how to merge the next original pstack update; [UPSTREAM.json](UPSTREAM.json) pins the integrated source. This update adds `$no-prose` and improves Eval with preregistered controls, repeated trials and counterbalanced judgments. Executable scripts are unchanged from 0.15.50. Codex scope, model settings, authorization and scheduling remain unchanged.
+This port is version 0.15.51, matching the integrated upstream version. [UPDATES.md](UPDATES.md) lists the features, fixes, and retained Codex differences. [UPSTREAM.md](UPSTREAM.md) explains how to merge the next original pstack update. [UPSTREAM.json](UPSTREAM.json) pins the integrated source. This update adds `$no-prose` and improves Eval with preregistered controls, repeated trials and counterbalanced judgments. The bundled runtime scripts are unchanged from 0.15.50. Codex scope, model settings, authorization and scheduling remain unchanged.
 
 ## Validation
 
-This integration passed 61 Bun tests, four Node tests, three provenance tests, core TypeScript checks, all 64 skill validators and a bounded audit-only no-prose trial. The unchanged statechart scripts retain the 524-test and live Lean validation from 0.15.49; that suite was not rerun for this instruction-only update. See [VALIDATION.md](VALIDATION.md) for the control failures, fixes, and tested scope.
+The upstream checks enforce the Codex limit of 8,000 bytes per marketplace `SKILL.md`, including frontmatter. All 60 entries fit. Codex CLI loaded the full prompts for `poteto-mode`, `poteto-help` and `statechart` in an isolated offline test.
 
-To run the script checks locally, with Bun and Node installed:
+The latest checks passed 61 Bun tests, four Node tests, seven Python tests, core TypeScript and all 64 skill validators. See [VALIDATION.md](VALIDATION.md) for the scope and limits. Run the repository checks from the package root with Python 3, Git, Bun and Node installed.
 
 ```bash
+python3 scripts/check-upstream.test.py
+python3 scripts/check-upstream.py
 cd skills/poteto-mode/scripts
 bun install --frozen-lockfile
 bun run test

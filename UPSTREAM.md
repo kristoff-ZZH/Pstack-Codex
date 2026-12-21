@@ -98,6 +98,7 @@ Use [the latest integration inventory](docs/upstream-0.15.51.tsv) as context. Th
 | `.agents/plugins/marketplace.json` | Retain the Codex marketplace catalog, its stable `pstack-marketplace` name, and its local source path to the package root. |
 | `SKILL.md`, `agents/openai.yaml`, `plugin.json` | Retain the `pstack-codex` entry and local package identity. Review upstream packaging changes without replacing these files. Keep `.cursor-plugin/plugin.json` out of the port. |
 | `skills/*/SKILL.md`, `skills/*/agents/openai.yaml` | Adapt upstream behavior. Preserve lowercase names, Codex-compatible frontmatter, `$skill` examples, and existing invocation policies. Keep the runtime-contract link. For new explicit-only upstream skills, express that existing policy in `agents/openai.yaml`. |
+| Marketplace prompt limit | Keep each entry within 8,000 bytes. Keep selection rules and all playbook links in the main mode. Merge upstream changes to the principles index into [principles.md](skills/poteto-mode/references/principles.md), the help catalog into [skills.md](skills/poteto-help/references/skills.md), and detailed statechart workflows into [tla.md](skills/statechart/references/tla.md) and [lean.md](skills/statechart/references/lean.md). Preserve the entry links and when to read them. Adjust relative paths when moving text. |
 | `skills/poteto-mode/references/codex-runtime.md` | Retain native delegation, supported models/efforts and optional speed controls, slot limits, explicit writer isolation, scoped history, durable run paths, scheduling IDs, recovery, cancellation, and task authorization. |
 | `skills/setup-pstack/SKILL.md` and role instructions | Retain project-local `.codex/pstack/models.json`, separate model/effort values, inheritance defaults, and validation against actual supported models. Do not import provider-specific defaults, slug migrations, or relative budget ladders; preserve the existing supported model/effort semantics and user selections. This includes the 0.15.46 Gemini 4 Neon panel migration: do not rewrite Codex model choices based on upstream provider defaults. |
 | `skills/how/`, `skills/why/`, and `skills/recall/` | Keep the single native how explainer and direct record-based why workflow; do not restore deleted prompt/source playbooks. Recall owns its scoped investigators and reports unavailable sources or delegation. Preserve old user role entries without using retired roles. |
@@ -141,7 +142,9 @@ git commit
 python3 scripts/check-upstream.py
 ```
 
-Run these from the port worktree; replace `<reviewed-paths>` with actual paths. The ancestry check runs **after** the merge commit because `HEAD` must include the imported snapshot. The checker verifies recorded provenance and ancestry, not byte equivalence to the remote archive or runtime correctness; archive comparison and behavioral checks remain necessary.
+Run these from the port worktree and replace `<reviewed-paths>` with actual paths. Before committing, `check-upstream.test.py` checks every `SKILL.md` under `skills/` in the pending merge. [Codex truncates plugin prompts](https://github.com/openai/codex/blob/rust-v0.177.0/codex-rs/ext/skills/src/render.rs#L25) above 8,000 bytes. The check includes frontmatter and line endings and excludes the direct-use root entry and dormant automations. If it fails, move detailed guidance into linked references in the port, verify the links and rerun the checks. Leave the pristine snapshot unchanged.
+
+After the merge commit, `check-upstream.py` repeats the size check and verifies the recorded provenance and ancestry. At this point `HEAD` must include the imported snapshot. Archive comparison and behavioral checks remain necessary.
 
 ## 5. Promote without losing ancestry
 
