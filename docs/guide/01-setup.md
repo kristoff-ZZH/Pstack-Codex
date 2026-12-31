@@ -22,7 +22,9 @@ node "/path/to/Pstack-Codex/skills/poteto-mode/scripts/check-models.mjs"
 node "/path/to/Pstack-Codex/skills/poteto-mode/scripts/check-models.mjs" --json "candidate models.json"
 ```
 
-With no file argument, the checker reads `.codex/pstack/models.json` and shows the built-in defaults if absent. Use `-` for JSON on standard input. An explicitly named missing file, malformed JSON or invalid role shape produces a nonzero exit. Unused role names and unrecognized assignment fields are warnings. An exit of zero means the file passed structural checks. Only the active host can confirm model availability, supported effort levels and vendor identity.
+With no file argument, the checker reads `.codex/pstack/models.json` and shows the built-in defaults if absent. Run it from the project root. Both the default and any named candidate must resolve to regular `.json` files inside that directory, including when a path goes through a link. To preview a configuration from elsewhere, supply its JSON on standard input with `--json -`.
+
+An explicitly named missing file, a rejected path, malformed JSON or an invalid role shape produces a nonzero exit. Unused role names and unrecognized assignment fields are warnings. An exit of zero means the file passed structural checks. Only the active host can confirm model availability, supported effort levels and vendor identity.
 
 ## Verify the real app
 

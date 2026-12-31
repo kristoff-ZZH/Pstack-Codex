@@ -1,3 +1,11 @@
+# Setup preview input checks — 2026-12-31
+
+On Windows with Node 24.16.0, all 11 checker tests passed. Three new tests failed on the previous implementation and passed after the change. They cover project files, external input on stdin, paths outside the project, directory junctions, file extensions and directories. SonarJS 4.2.3 measured a drop in cognitive complexity from 19 to 13 for `preview` with no function above 15.
+
+With Bun 1.5.0 the fork identity fixture failed both before and after the change (60/61 passed). The separate Node run passed 11/12 before and 14/15 after. Both runs failed the checkout path assertion in `worktree-audit.test.mjs` on Windows. TypeScript and Bash syntax checks passed.
+
+---
+
 # Read-only role preview — 2026-12-30
 
 On Windows with Node 24.16.0, all eight tests in `skills/poteto-mode/scripts/check-models.test.mjs` passed. They exercise the CLI against the documented defaults, repeated seats, ordered judge candidates, malformed input, ignored settings, a UTF-8 BOM and paths with spaces. The tests check for unexpected writes. The setup skill passed validation, the new links resolved, and both upstream checks passed. An isolated Codex CLI 0.177.3 request to a local test endpoint included the full setup entry. No model responded and no live model availability or provider selection was tested.

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
+import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 const projectFile = ".codex/pstack/models.json";
@@ -15,16 +16,37 @@ const control = /[\p{Cc}\p{Zl}\p{Zp}]/u;
 const isName = value => typeof value === "string" && value.length > 0 && value.trim() === value && !control.test(value);
 const explicit = ({model}) => model !== "inherit-parent" && model !== "auto";
 
-function preview(file) {
-  let raw;
+function requireProjectFile(root, path) {
+  const name = relative(root, path);
+  if (isAbsolute(name) || name === ".." || name.startsWith(`..${sep}`) ||
+      (process.platform === "win32" && name.includes(":")) || extname(name).toLowerCase() !== ".json") {
+    throw new Error("Expected a JSON file inside the project. For external input, use - on stdin.");
+  }
+}
+
+function readCandidate(file) {
+  if (file === "-") return readFileSync(0, "utf8");
+  const root = realpathSync.native(".");
+  const candidate = resolve(root, file ?? projectFile);
+  // Check the argument before filesystem access, then check the resolved target of any links.
+  requireProjectFile(root, candidate);
+  const target = realpathSync.native(candidate);
+  requireProjectFile(root, target);
+  if (!statSync(target).isFile()) throw new Error("Expected a regular JSON file.");
+  return readFileSync(target, "utf8");
+}
+
+function loadConfig(file) {
   try {
-    raw = readFileSync(file === "-" ? 0 : file ?? projectFile, "utf8");
+    const raw = readCandidate(file);
+    return {source: file ?? projectFile, config: JSON.parse(raw.replace(/^\uFEFF/, ""))};
   } catch (error) {
     if (file !== undefined || error.code !== "ENOENT") throw error;
+    return {source: "defaults", config: {version: 1, roles: {}}};
   }
+}
 
-  const config = raw === undefined ? {version: 1, roles: {}} : JSON.parse(raw.replace(/^\uFEFF/, ""));
-  const source = raw === undefined ? "defaults" : file ?? projectFile;
+function preview({source, config}) {
   if (!isObject(config) || config.version !== 1 || !isObject(config.roles)) {
     return {source, errors: ["Expected version 1 and a roles object."]};
   }
@@ -97,7 +119,7 @@ try {
   const {positionals, values} = parseArgs({options: {json: {type: "boolean"}}, allowPositionals: true});
   json = values.json;
   if (positionals.length > 1) throw new Error("Usage: node check-models.mjs [--json] [path|-]");
-  report = preview(positionals[0]);
+  report = preview(loadConfig(positionals[0]));
 } catch (error) {
   report = {errors: [error instanceof SyntaxError ? "Invalid JSON in model configuration." : error.message]};
 }

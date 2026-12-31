@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,9 +10,13 @@ const checker = fileURLToPath(new URL("./check-models.mjs", import.meta.url));
 const example = readFileSync(new URL("../../setup-pstack/SKILL.md", import.meta.url), "utf8");
 const defaults = JSON.parse(example.split("```json")[1].split("```")[0]);
 
-function run(t, args, input) {
+function project(t) {
   const cwd = mkdtempSync(join(tmpdir(), "pstack roles "));
   t.after(() => rmSync(cwd, {recursive: true, force: true}));
+  return cwd;
+}
+
+function run(t, args, input, cwd = project(t)) {
   const result = spawnSync(process.execPath, [checker, "--json", ...args], {cwd, input, encoding: "utf8"});
   assert.equal(result.error, undefined);
   assert.equal(result.stderr, "");
@@ -69,18 +73,61 @@ test("reports all invalid role paths and never substitutes a default for a bad s
 });
 
 test("accepts a Windows BOM and leaves retired and unknown settings untouched", t => {
-  const dir = mkdtempSync(join(tmpdir(), "project with spaces "));
-  t.after(() => rmSync(dir, {recursive: true, force: true}));
+  const dir = project(t);
   const file = join(dir, "my models.json");
   const raw = "\uFEFF" + JSON.stringify({version: 1, roles: {
     "why investigators": ["legacy"], "new role": 12, "perf-issue": {model: "auto"},
   }});
   writeFileSync(file, raw);
-  const {report, status} = run(t, [file]);
+  const {report, status} = run(t, [file], undefined, dir);
   assert.equal(status, 0);
   assert.deepEqual(report.ignoredRoles, ["why investigators", "new role"]);
   assert.deepEqual(report.needsHostCheck, []);
   assert.equal(readFileSync(file, "utf8"), raw);
+});
+
+test("accepts project candidates and keeps external previews on stdin", t => {
+  const root = project(t);
+  const cwd = join(root, "project");
+  mkdirSync(cwd);
+  const json = JSON.stringify({version: 1, roles: {"bug-fix": {model: "sample"}}});
+  writeFileSync(join(cwd, "candidate.json"), json);
+  writeFileSync(join(root, "candidate.json"), json);
+  const local = run(t, ["candidate.json"], undefined, cwd);
+  const piped = run(t, ["-"], json, cwd);
+  assert.equal(local.status, 0);
+  assert.equal(piped.status, 0);
+  assert.deepEqual(local.report.roles, piped.report.roles);
+  for (const file of [join("..", "candidate.json"), join(root, "candidate.json")]) {
+    const outside = run(t, [file], undefined, cwd);
+    assert.equal(outside.status, 1);
+    assert.match(outside.report.errors[0], /project/);
+    assert.equal(outside.report.roles, undefined);
+  }
+});
+
+test("the project boundary applies to default and explicit paths through links", t => {
+  const cwd = project(t);
+  const external = project(t);
+  writeFileSync(join(external, "models.json"), JSON.stringify(defaults));
+  mkdirSync(join(cwd, ".codex"));
+  symlinkSync(external, join(cwd, ".codex", "pstack"), "junction");
+  for (const args of [[], [".codex/pstack/models.json"]]) {
+    const result = run(t, args, undefined, cwd);
+    assert.equal(result.status, 1);
+    assert.match(result.report.errors[0], /project/);
+  }
+});
+
+test("named candidates must be regular JSON files", t => {
+  const cwd = project(t);
+  writeFileSync(join(cwd, "config.txt"), JSON.stringify(defaults));
+  mkdirSync(join(cwd, "folder.json"));
+  for (const file of ["config.txt", "folder.json"]) {
+    const result = run(t, [file], undefined, cwd);
+    assert.equal(result.status, 1);
+    assert.match(result.report.errors[0], /JSON file/);
+  }
 });
 
 test("missing explicit paths, broken JSON, unsupported versions and non-object roles fail", t => {
