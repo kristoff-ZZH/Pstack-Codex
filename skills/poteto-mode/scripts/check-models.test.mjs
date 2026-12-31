@@ -106,6 +106,19 @@ test("accepts project candidates and keeps external previews on stdin", t => {
   }
 });
 
+test("a link within the project can select a nested candidate with spaces", t => {
+  const cwd = project(t);
+  const nested = join(cwd, "saved configurations", "review");
+  mkdirSync(nested, {recursive: true});
+  writeFileSync(join(nested, "my models.json"), JSON.stringify(defaults));
+  symlinkSync(nested, join(cwd, "current"), "junction");
+  const name = join("current", "my models.json");
+  const {status, report} = run(t, [name], undefined, cwd);
+  assert.equal(status, 0);
+  assert.equal(report.source, name);
+  assert.deepEqual(report.roles, defaults.roles);
+});
+
 test("the project boundary applies to default and explicit paths through links", t => {
   const cwd = project(t);
   const external = project(t);

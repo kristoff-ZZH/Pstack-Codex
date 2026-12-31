@@ -1,8 +1,8 @@
 # Setup preview input checks — 2026-12-31
 
-On Windows with Node 24.16.0, all 11 checker tests passed. Three new tests failed on the previous implementation and passed after the change. They cover project files, external input on stdin, paths outside the project, directory junctions, file extensions and directories. SonarJS 4.2.3 measured a drop in cognitive complexity from 19 to 13 for `preview` with no function above 15.
+On Windows with Node 24.16.0, all 12 checker tests passed. Three boundary tests failed on the original implementation and passed after the change. They cover project files, external input on stdin, paths outside the project, directory junctions, file extensions and directories. An additional test verified a link to a nested file inside the project. SonarJS 4.2.3 measured a drop in cognitive complexity from 19 to 13 for `preview` with no function above 15.
 
-With Bun 1.5.0 the fork identity fixture failed both before and after the change (60/61 passed). The separate Node run passed 11/12 before and 14/15 after. Both runs failed the checkout path assertion in `worktree-audit.test.mjs` on Windows. TypeScript and Bash syntax checks passed.
+With Bun 1.5.0 the fork identity fixture failed both before and after the change (60/61 passed). The separate Node run passed 11/12 before and 15/16 after. Both runs failed the checkout path assertion in `worktree-audit.test.mjs` on Windows. TypeScript and Bash syntax checks passed.
 
 ---
 

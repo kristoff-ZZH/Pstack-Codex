@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync, realpathSync, statSync } from "node:fs";
-import { extname, isAbsolute, relative, resolve, sep } from "node:path";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 const projectFile = ".codex/pstack/models.json";
@@ -16,12 +16,29 @@ const control = /[\p{Cc}\p{Zl}\p{Zp}]/u;
 const isName = value => typeof value === "string" && value.length > 0 && value.trim() === value && !control.test(value);
 const explicit = ({model}) => model !== "inherit-parent" && model !== "auto";
 
-function requireProjectFile(root, path) {
+function projectName(root, path) {
   const name = relative(root, path);
   if (isAbsolute(name) || name === ".." || name.startsWith(`..${sep}`) ||
       (process.platform === "win32" && name.includes(":")) || extname(name).toLowerCase() !== ".json") {
     throw new Error("Expected a JSON file inside the project. For external input, use - on stdin.");
   }
+  return name;
+}
+
+// Select directories and a regular file from the project's own entries.
+// A CLI argument can select a name but cannot supply the path we open.
+function readProjectJson(root, name) {
+  const parts = name.split(sep);
+  const filename = parts.pop();
+  let dir = root;
+  for (const part of parts) {
+    const child = readdirSync(dir, {withFileTypes: true}).find(e => e.isDirectory() && e.name === part);
+    if (!child) throw new Error("Expected a directory inside the project.");
+    dir = join(dir, child.name);
+  }
+  const file = readdirSync(dir, {withFileTypes: true}).find(e => e.isFile() && e.name === filename);
+  if (!file) throw new Error("Expected a regular JSON file.");
+  return readFileSync(join(dir, file.name), "utf8");
 }
 
 function readCandidate(file) {
@@ -29,11 +46,8 @@ function readCandidate(file) {
   const root = realpathSync.native(".");
   const candidate = resolve(root, file ?? projectFile);
   // Check the argument before filesystem access, then check the resolved target of any links.
-  requireProjectFile(root, candidate);
-  const target = realpathSync.native(candidate);
-  requireProjectFile(root, target);
-  if (!statSync(target).isFile()) throw new Error("Expected a regular JSON file.");
-  return readFileSync(target, "utf8");
+  projectName(root, candidate);
+  return readProjectJson(root, projectName(root, realpathSync.native(candidate)));
 }
 
 function loadConfig(file) {
